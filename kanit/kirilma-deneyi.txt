@@ -1,0 +1,78 @@
+========================================================================
+Z11 — SİSTEM KIRILMA DENEYLERİ (GERÇEK ÇALIŞTIRMA GÜNLÜĞÜ)
+Grup: B211210575 · Şube: 2A · Şablon: iot
+========================================================================
+
+[DENEY 1] Kafka Broker Çökmesi (`docker compose stop kafka`)
+-> Kafka durduruluyor...
+-> Kafka yeniden başlatılıyor...
+--- Üretici Çıktısı ---
+%4|1796850495.388|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+%4|1796850503.425|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 8039ms in state UP)
+%3|1796850503.426|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.4:29092 failed: Connection refused (after 1ms in state CONNECT)
+%3|1796850503.951|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.4:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+%3|1796850509.525|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3946ms in state CONNECT)
+%3|1796850516.870|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.4:29092 failed: Connection refused (after 0ms in state CONNECT)
+%4|1796850534.448|TERMINATE|rdkafka#producer-1| [thrd:app]: Producer terminating with 2162 messages (308124 bytes) still in queue or transit: use flush() to wait for outstanding message delivery
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~100 olay · geç oranı 0.05 (en fazla 2 dk) · Ctrl+C ile dur
+  1.082 olay gönderildi
+  2.060 olay gönderildi
+✓ toplam 2.947 olay
+--- Spark Streaming Çıktısı (hata/toparlanma kesiti) ---
+eamExecution$$runStream(StreamExecution.scala:289) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.$anonfun$run$1(StreamExecution.scala:211) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:94) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.run(StreamExecution.scala:211) [spark-sql_2.12-3.5.3.jar:3.5.3]
+Caused by: org.apache.kafka.common.config.ConfigException: No resolvable bootstrap urls given in bootstrap.servers
+	at org.apache.kafka.clients.ClientUtils.parseAndValidateAddresses(ClientUtils.java:89) ~[org.apache.kafka_kafka-clients-3.4.1.jar:?]
+	at org.apache.kafka.clients.ClientUtils.parseAndValidateAddresses(ClientUtils.java:48) ~[org.apache.kafka_kafka-clients-3.4.1.jar:?]
+	at org.apache.kafka.clients.admin.KafkaAdminClient.createInternal(KafkaAdminClient.java:508) ~[org.apache.kafka_kafka-clients-3.4.1.jar:?]
+	... 51 more
+Traceback (most recent call last):
+  File "/kit/is/akis_iskelet.py", line 288, in <module>
+    spark.streams.awaitAnyTermination()
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/streaming/query.py", line 596, in awaitAnyTermination
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 185, in deco
+pyspark.errors.exceptions.captured.StreamingQueryException: [STREAM_FAILED] Query [id = 1ffbc32e-9f7a-4fc5-9335-831d70e7ccfa, runId = 20df7166-114c-4987-a103-c8b9432cb5c2] terminated with exception: Failed to create new KafkaAdminClient
+
+[DENEY 2] Nesne Deposu Kesintisi (`docker compose stop s3`)
+-> S3 kesintisi sırasında Spark S3A yeniden deneme döngüsünde takıldı; işlem sonlandırılıyor.
+Spark exit code while S3 stopped: 1
+lver.resolve(DelegatingDnsResolver.java:38)
+	at com.amazonaws.thirdparty.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect(DefaultHttpClientConnectionOperator.java:112)
+	at com.amazonaws.thirdparty.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect(PoolingHttpClientConnectionManager.java:376)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at com.amazonaws.http.conn.ClientConnectionManagerFactory$Handler.invoke(ClientConnectionManagerFactory.java:76)
+	at com.amazonaws.http.conn.$Proxy33.connect(Unknown Source)
+	at com.amazonaws.thirdparty.apache.http.impl.execchain.MainClientExec.establishRoute(MainClientExec.java:393)
+	at com.amazonaws.thirdparty.apache.http.impl.execchain.MainClientExec.execute(MainClientExec.java:236)
+	at com.amazonaws.thirdparty.apache.http.impl.execchain.ProtocolExec.execute(ProtocolExec.java:186)
+	at com.amazonaws.thirdparty.apache.http.impl.client.InternalHttpClient.doExecute(InternalHttpClient.java:185)
+	at com.amazonaws.thirdparty.apache.http.impl.client.CloseableHttpClient.execute(CloseableHttpClient.java:83)
+	at com.amazonaws.thirdparty.apache.http.impl.client.CloseableHttpClient.execute(CloseableHttpClient.java:56)
+	at com.amazonaws.http.apache.client.impl.SdkHttpClient.execute(SdkHttpClient.java:72)
+	at com.amazonaws.http.AmazonHttpClient$RequestExecutor.executeOneRequest(AmazonHttpClient.java:1346)
+	at com.amazonaws.http.AmazonHttpClient$RequestExecutor.executeHelper(AmazonHttpClient.java:1157)
+	... 39 more
+-> S3 yeniden başlatılıyor...
+DELTA_ANA_SAGLAM: 2,988,250 satır
+DELTA_ATOMIK_TEST_SAGLAM: 10,000 satır (v0 korundu)
+PARQUET_CIRPILMIS_HATA: AnalysisException: [PATH_NOT_FOUND] Path does not exist: s3a://islenmis/iot_cirpilmis_test.
+
+[DENEY 3] Aşırı Yük (2000 olay/sn = 10x ortalama, 2.5x tepe) + %50 Geç Veri (--gec-orani 0.5)
+→ Kafka 'sensorler' · acks=all · idempotent=açık
+→ Kafka 'sensorler' konusuna saniyede ~2000 olay · geç oranı 0.5 (en fazla 2 dk) · Ctrl+C ile dur
+  1.956 olay gönderildi
+  21.604 olay gönderildi
+✓ toplam 29.457 olay
+z11_burst mikro-yığın sayısı: 4
+  sorgu=saglik_s3 batch=0 girdi=0 wm_dusen=0 sure=12612 ms
+  sorgu=anomali_s3 batch=0 girdi=0 wm_dusen=0 sure=12754 ms
+  sorgu=saglik_s3 batch=1 girdi=17724 wm_dusen=0 sure=10662 ms
+  sorgu=anomali_s3 batch=1 girdi=19690 wm_dusen=0 sure=11223 ms

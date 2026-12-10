@@ -1,0 +1,68 @@
+bilesen,olcum,tekrar,sonuc,birim,aciklama
+Z1,olay_ortalama_bayt,5000,142.6,bayt,S3 ham JSONL ilk 5000 satır ortalaması
+Z2/Z4,ham_json_boyut_mb,1,410.792,MB,s3://ham/iot/
+Z4,ham_json_dosya_sayisi,1,14,dosya,ort=30046.53 KB/dosya
+Z2/Z4,parquet_zstd_uretim_boyut_mb,1,30.612,MB,s3://islenmis/iot/
+Z4,parquet_zstd_uretim_dosya_sayisi,1,14,dosya,ort=2239.07 KB/dosya
+Z2/Z4,parquet_snappy_boyut_mb,1,44.043,MB,s3://islenmis/iot_test_snappy/
+Z4,parquet_snappy_dosya_sayisi,1,14,dosya,ort=3221.45 KB/dosya
+Z2/Z4,parquet_zstd_boyut_mb,1,32.816,MB,s3://islenmis/iot_test_zstd/
+Z4,parquet_zstd_dosya_sayisi,1,14,dosya,ort=2400.26 KB/dosya
+Z2/Z4,parquet_gzip_boyut_mb,1,32.18,MB,s3://islenmis/iot_test_gzip/
+Z4,parquet_gzip_dosya_sayisi,1,14,dosya,ort=2353.71 KB/dosya
+Z10,ham_kayit_sayisi,1,3000000,satir,Ham JSONL toplam satır
+Z10,kirli_kayit_sayisi,1,5906,satir,Eksik/null alan nedeniyle karantinaya alınan
+Z10,tekrar_kayit_sayisi,1,5844,satir,dropDuplicates ile ayıklanan tekrar olay
+Z10,temiz_kayit_sayisi,1,2988250,satir,Analize giren net olay
+Z7,delta_v0_yazma_s,1,7.724,s,Delta sürüm 0 ilk yazma
+Z7,delta_v1_update_s,1,7.904,s,Delta sürüm 1 atomik update
+Z7,delta_v0_onayli_satir,1,0,satir,versionAsOf=0 zaman yolculuğu
+Z7,delta_v1_onayli_satir,1,3463,satir,Güncel sürüm 1
+Z5,join_once_sortmerge_200p,1,5.134,s,"autoBroadcast=-1, partitions=200"
+Z5,join_once_sortmerge_200p,2,0.059,s,"autoBroadcast=-1, partitions=200"
+Z5,join_once_sortmerge_200p,3,0.056,s,"autoBroadcast=-1, partitions=200"
+Z5,join_once_ortalama,3,1.75,s,3 koşu ortalaması
+Z5,join_sonra_broadcast_8p,1,1.868,s,"broadcast join, partitions=8"
+Z5,join_sonra_broadcast_8p,2,0.071,s,"broadcast join, partitions=8"
+Z5,join_sonra_broadcast_8p,3,0.072,s,"broadcast join, partitions=8"
+Z5,join_sonra_ortalama,3,0.67,s,3 koşu ortalaması
+Z2,parquet_snappy_yazma_s,1,16.008,s,3M satır snappy Parquet yazma
+Z2,parquet_zstd_yazma_s,1,7.31,s,3M satır zstd Parquet yazma
+Z2,parquet_gzip_yazma_s,1,6.697,s,3M satır gzip Parquet yazma
+Z2,sorgu_json_r1,1,2.788,s,json
+Z2,sorgu_json_r2,2,1.748,s,json
+Z2,sorgu_json_r3,3,1.792,s,json
+Z2,sorgu_json_ort,3,2.109,s,json 3 koşu ortalaması
+Z2,sorgu_parquet_snappy_r1,1,1.857,s,parquet_snappy
+Z2,sorgu_parquet_snappy_r2,2,0.844,s,parquet_snappy
+Z2,sorgu_parquet_snappy_r3,3,0.584,s,parquet_snappy
+Z2,sorgu_parquet_snappy_ort,3,1.095,s,parquet_snappy 3 koşu ortalaması
+Z2,sorgu_parquet_zstd_r1,1,0.522,s,parquet_zstd
+Z2,sorgu_parquet_zstd_r2,2,0.587,s,parquet_zstd
+Z2,sorgu_parquet_zstd_r3,3,0.531,s,parquet_zstd
+Z2,sorgu_parquet_zstd_ort,3,0.547,s,parquet_zstd 3 koşu ortalaması
+Z2,sorgu_parquet_gzip_r1,1,0.728,s,parquet_gzip
+Z2,sorgu_parquet_gzip_r2,2,0.733,s,parquet_gzip
+Z2,sorgu_parquet_gzip_r3,3,0.618,s,parquet_gzip
+Z2,sorgu_parquet_gzip_ort,3,0.693,s,parquet_gzip 3 koşu ortalaması
+Z6,E1_sensor_nokta_sorgu_p99,1000,0.557,ms,"ort=0.26 ms, p50=0.238 ms"
+Z6,E2_en_anormal_10_sensor_p99,1000,0.76,ms,"ort=0.361 ms, p50=0.33 ms"
+Z6,E3_bolge_gunluk_ozet_p99,1000,1.791,ms,"ort=0.581 ms, p50=0.503 ms"
+Z6,E4_son_20_anomali_uyari_p99,1000,0.585,ms,"ort=0.286 ms, p50=0.267 ms"
+Z8,akis_canli_pano_anomali_mongo_girdi,8,5935,satir,"ort_batch=7596.9 ms, max_dusen_watermark=0"
+Z8,akis_canli_pano_anomali_s3_girdi,7,5935,satir,"ort_batch=7076.7 ms, max_dusen_watermark=0"
+Z8,akis_canli_pano_saglik_mongo_girdi,6,5935,satir,"ort_batch=8299.8 ms, max_dusen_watermark=0"
+Z8,akis_canli_pano_saglik_s3_girdi,6,5935,satir,"ort_batch=7498.3 ms, max_dusen_watermark=0"
+Z8,akis_restart_p1_anomali_s3_girdi,5,1485,satir,"ort_batch=9379.4 ms, max_dusen_watermark=34"
+Z8,akis_restart_p1_saglik_s3_girdi,5,1485,satir,"ort_batch=9746.4 ms, max_dusen_watermark=21"
+Z8,akis_restart_p2_anomali_s3_girdi,1,151,satir,"ort_batch=17664.0 ms, max_dusen_watermark=1"
+Z8,akis_wm2m_g05_anomali_s3_girdi,18,6640,satir,"ort_batch=8721.1 ms, max_dusen_watermark=0"
+Z8,akis_wm2m_g05_saglik_s3_girdi,15,6640,satir,"ort_batch=10517.3 ms, max_dusen_watermark=0"
+Z8,akis_wm2m_g30_anomali_s3_girdi,17,6658,satir,"ort_batch=9142.9 ms, max_dusen_watermark=0"
+Z8,akis_wm2m_g30_saglik_s3_girdi,16,6658,satir,"ort_batch=10058.8 ms, max_dusen_watermark=0"
+Z8,akis_wm5s_g05_anomali_s3_girdi,6,1979,satir,"ort_batch=9414.3 ms, max_dusen_watermark=78"
+Z8,akis_wm5s_g05_saglik_s3_girdi,5,2078,satir,"ort_batch=11742.8 ms, max_dusen_watermark=62"
+Z8,akis_wm5s_g30_anomali_s3_girdi,8,2225,satir,"ort_batch=8557.9 ms, max_dusen_watermark=452"
+Z8,akis_wm5s_g30_saglik_s3_girdi,6,2175,satir,"ort_batch=10248.7 ms, max_dusen_watermark=468"
+Z8,akis_z11_burst_anomali_s3_girdi,2,19690,satir,"ort_batch=11988.5 ms, max_dusen_watermark=0"
+Z8,akis_z11_burst_saglik_s3_girdi,2,17724,satir,"ort_batch=11637.0 ms, max_dusen_watermark=0"

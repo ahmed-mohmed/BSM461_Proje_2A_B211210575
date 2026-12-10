@@ -1,0 +1,87 @@
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- Sort (13)
+   +- Exchange (12)
+      +- HashAggregate (11)
+         +- Exchange (10)
+            +- HashAggregate (9)
+               +- Project (8)
+                  +- BroadcastHashJoin Inner BuildRight (7)
+                     :- Project (3)
+                     :  +- Filter (2)
+                     :     +- Scan parquet  (1)
+                     +- BroadcastExchange (6)
+                        +- Filter (5)
+                           +- Scan csv  (4)
+
+
+(1) Scan parquet 
+Output [5]: [sensor_id#48, bolge#49, sicaklik#50, anomali#55, tarih#54]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot]
+PushedFilters: [IsNotNull(sicaklik), GreaterThan(sicaklik,25.0), IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,bolge:string,sicaklik:double,anomali:boolean>
+
+(2) Filter
+Input [5]: [sensor_id#48, bolge#49, sicaklik#50, anomali#55, tarih#54]
+Condition : ((isnotnull(sicaklik#50) AND (sicaklik#50 > 25.0)) AND isnotnull(sensor_id#48))
+
+(3) Project
+Output [4]: [sensor_id#48, bolge#49, sicaklik#50, anomali#55]
+Input [5]: [sensor_id#48, bolge#49, sicaklik#50, anomali#55, tarih#54]
+
+(4) Scan csv 
+Output [2]: [sensor_id#66, model#68]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
+PushedFilters: [IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,model:string>
+
+(5) Filter
+Input [2]: [sensor_id#66, model#68]
+Condition : isnotnull(sensor_id#66)
+
+(6) BroadcastExchange
+Input [2]: [sensor_id#66, model#68]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=457]
+
+(7) BroadcastHashJoin
+Left keys [1]: [sensor_id#48]
+Right keys [1]: [sensor_id#66]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [4]: [bolge#49, sicaklik#50, anomali#55, model#68]
+Input [6]: [sensor_id#48, bolge#49, sicaklik#50, anomali#55, sensor_id#66, model#68]
+
+(9) HashAggregate
+Input [4]: [bolge#49, sicaklik#50, anomali#55, model#68]
+Keys [2]: [bolge#49, model#68]
+Functions [3]: [partial_count(1), partial_avg(sicaklik#50), partial_sum(CASE WHEN anomali#55 THEN 1 ELSE 0 END)]
+Aggregate Attributes [4]: [count#636L, sum#637, count#638L, sum#639L]
+Results [6]: [bolge#49, model#68, count#640L, sum#641, count#642L, sum#643L]
+
+(10) Exchange
+Input [6]: [bolge#49, model#68, count#640L, sum#641, count#642L, sum#643L]
+Arguments: hashpartitioning(bolge#49, model#68, 8), ENSURE_REQUIREMENTS, [plan_id=462]
+
+(11) HashAggregate
+Input [6]: [bolge#49, model#68, count#640L, sum#641, count#642L, sum#643L]
+Keys [2]: [bolge#49, model#68]
+Functions [3]: [count(1), avg(sicaklik#50), sum(CASE WHEN anomali#55 THEN 1 ELSE 0 END)]
+Aggregate Attributes [3]: [count(1)#548L, avg(sicaklik#50)#550, sum(CASE WHEN anomali#55 THEN 1 ELSE 0 END)#552L]
+Results [5]: [bolge#49, model#68, count(1)#548L AS adet#549L, avg(sicaklik#50)#550 AS ort_sicaklik#551, sum(CASE WHEN anomali#55 THEN 1 ELSE 0 END)#552L AS anomali_adet#553L]
+
+(12) Exchange
+Input [5]: [bolge#49, model#68, adet#549L, ort_sicaklik#551, anomali_adet#553L]
+Arguments: rangepartitioning(anomali_adet#553L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=465]
+
+(13) Sort
+Input [5]: [bolge#49, model#68, adet#549L, ort_sicaklik#551, anomali_adet#553L]
+Arguments: [anomali_adet#553L DESC NULLS LAST], true, 0
+
+(14) AdaptiveSparkPlan
+Output [5]: [bolge#49, model#68, adet#549L, ort_sicaklik#551, anomali_adet#553L]
+Arguments: isFinalPlan=false
+

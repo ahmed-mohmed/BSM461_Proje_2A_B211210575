@@ -1,0 +1,10 @@
+=== Z7 ATOMİK YAZMA DENEYİ (DELTA LAKE vs ÇIPLAK PARQUET) ===
+V0 HAZIR (10.000 satır). Şimdi 3M satırlık V1 overwrite başlıyor — yarıda kesin (SIGINT)...
+-> V1 (3M satır) yazma ortasında SIGKILL gönderildi!
+-> Çıplak Parquet yazma ortasında SIGKILL gönderildi!
+
+--- Kesinti Sonrası Durum Doğrulaması ---
+DELTA_ANA_SAGLAM: 2,988,250 satır
+DELTA_ATOMIK_TEST_SAGLAM: 10,000 satır (v0 korundu)
+PARQUET_CIRPILMIS_HATA: AnalysisException: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+PARQUET_S3_DOSYA_SAYISI=0, _SUCCESS_VAR_MI=False

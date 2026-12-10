@@ -1,0 +1,81 @@
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- Sort (12)
+   +- Exchange (11)
+      +- Project (10)
+         +- HashAggregate (9)
+            +- Exchange (8)
+               +- HashAggregate (7)
+                  +- Project (6)
+                     +- BroadcastHashJoin LeftOuter BuildRight (5)
+                        :- Scan parquet  (1)
+                        +- BroadcastExchange (4)
+                           +- Filter (3)
+                              +- Scan csv  (2)
+
+
+(1) Scan parquet 
+Output [7]: [sensor_id#5840, bolge#5841, sicaklik#5842, nem#5843, titresim#5844, anomali#5847, tarih#5846]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/iot]
+ReadSchema: struct<sensor_id:string,bolge:string,sicaklik:double,nem:double,titresim:double,anomali:boolean>
+
+(2) Scan csv 
+Output [2]: [sensor_id#5858, model#5860]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/iot/sensorler.csv]
+PushedFilters: [IsNotNull(sensor_id)]
+ReadSchema: struct<sensor_id:string,model:string>
+
+(3) Filter
+Input [2]: [sensor_id#5858, model#5860]
+Condition : isnotnull(sensor_id#5858)
+
+(4) BroadcastExchange
+Input [2]: [sensor_id#5858, model#5860]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2160]
+
+(5) BroadcastHashJoin
+Left keys [1]: [sensor_id#5840]
+Right keys [1]: [sensor_id#5858]
+Join type: LeftOuter
+Join condition: None
+
+(6) Project
+Output [7]: [bolge#5841, sicaklik#5842, nem#5843, titresim#5844, tarih#5846, anomali#5847, model#5860]
+Input [9]: [sensor_id#5840, bolge#5841, sicaklik#5842, nem#5843, titresim#5844, anomali#5847, tarih#5846, sensor_id#5858, model#5860]
+
+(7) HashAggregate
+Input [7]: [bolge#5841, sicaklik#5842, nem#5843, titresim#5844, tarih#5846, anomali#5847, model#5860]
+Keys [3]: [tarih#5846, bolge#5841, model#5860]
+Functions [5]: [partial_count(1), partial_avg(sicaklik#5842), partial_avg(nem#5843), partial_avg(titresim#5844), partial_sum(CASE WHEN anomali#5847 THEN 1 ELSE 0 END)]
+Aggregate Attributes [8]: [count#6559L, sum#6560, count#6561L, sum#6562, count#6563L, sum#6564, count#6565L, sum#6566L]
+Results [11]: [tarih#5846, bolge#5841, model#5860, count#6567L, sum#6568, count#6569L, sum#6570, count#6571L, sum#6572, count#6573L, sum#6574L]
+
+(8) Exchange
+Input [11]: [tarih#5846, bolge#5841, model#5860, count#6567L, sum#6568, count#6569L, sum#6570, count#6571L, sum#6572, count#6573L, sum#6574L]
+Arguments: hashpartitioning(tarih#5846, bolge#5841, model#5860, 8), ENSURE_REQUIREMENTS, [plan_id=2165]
+
+(9) HashAggregate
+Input [11]: [tarih#5846, bolge#5841, model#5860, count#6567L, sum#6568, count#6569L, sum#6570, count#6571L, sum#6572, count#6573L, sum#6574L]
+Keys [3]: [tarih#5846, bolge#5841, model#5860]
+Functions [5]: [count(1), avg(sicaklik#5842), avg(nem#5843), avg(titresim#5844), sum(CASE WHEN anomali#5847 THEN 1 ELSE 0 END)]
+Aggregate Attributes [5]: [count(1)#5901L, avg(sicaklik#5842)#5903, avg(nem#5843)#5905, avg(titresim#5844)#5907, sum(CASE WHEN anomali#5847 THEN 1 ELSE 0 END)#5909L]
+Results [8]: [tarih#5846, bolge#5841, model#5860, count(1)#5901L AS olcum_sayisi#5902L, round(avg(sicaklik#5842)#5903, 2) AS ort_sicaklik#5904, round(avg(nem#5843)#5905, 2) AS ort_nem#5906, round(avg(titresim#5844)#5907, 3) AS ort_titresim#5908, sum(CASE WHEN anomali#5847 THEN 1 ELSE 0 END)#5909L AS anomali_sayisi#5910L]
+
+(10) Project
+Output [9]: [tarih#5846, bolge#5841, model#5860, olcum_sayisi#5902L, ort_sicaklik#5904, ort_nem#5906, ort_titresim#5908, anomali_sayisi#5910L, round(((cast(anomali_sayisi#5910L as double) * 100.0) / cast(olcum_sayisi#5902L as double)), 3) AS anomali_yuzde#5919]
+Input [8]: [tarih#5846, bolge#5841, model#5860, olcum_sayisi#5902L, ort_sicaklik#5904, ort_nem#5906, ort_titresim#5908, anomali_sayisi#5910L]
+
+(11) Exchange
+Input [9]: [tarih#5846, bolge#5841, model#5860, olcum_sayisi#5902L, ort_sicaklik#5904, ort_nem#5906, ort_titresim#5908, anomali_sayisi#5910L, anomali_yuzde#5919]
+Arguments: rangepartitioning(anomali_yuzde#5919 DESC NULLS LAST, tarih#5846 ASC NULLS FIRST, bolge#5841 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=2169]
+
+(12) Sort
+Input [9]: [tarih#5846, bolge#5841, model#5860, olcum_sayisi#5902L, ort_sicaklik#5904, ort_nem#5906, ort_titresim#5908, anomali_sayisi#5910L, anomali_yuzde#5919]
+Arguments: [anomali_yuzde#5919 DESC NULLS LAST, tarih#5846 ASC NULLS FIRST, bolge#5841 ASC NULLS FIRST], true, 0
+
+(13) AdaptiveSparkPlan
+Output [9]: [tarih#5846, bolge#5841, model#5860, olcum_sayisi#5902L, ort_sicaklik#5904, ort_nem#5906, ort_titresim#5908, anomali_sayisi#5910L, anomali_yuzde#5919]
+Arguments: isFinalPlan=false
+

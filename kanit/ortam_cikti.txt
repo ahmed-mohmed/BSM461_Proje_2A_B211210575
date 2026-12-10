@@ -1,0 +1,14 @@
+$ docker compose exec araclar python araclar/dogrula.py
+✅  Kafka  · yaz → oku                             yazılan mesaj geri okundu
+  ✅  S3     · kovalar ve yaz → oku                  kovalar: ham, islenmis, tablolar · yaz/oku çalışıyor
+  ✅  DuckDB · s3:// üzerinden Parquet               DuckDB s3:// üzerinden Parquet yazdı ve okudu (1 satır)
+  ➖  Elasticsearch (yalnızca --profile arama ile)   kapalı — açmak için: docker compose --profile arama up -d
+  ✅  MongoDB (yalnızca --profile servis ile)        MongoDB 7.0.50
+
+  🎉 Çekirdek kit çalışıyor.
+
+$ docker compose exec spark spark-submit is/dogrula_spark.py
+✅ Spark → S3 Parquet yazdı ve okudu (1000 satır)
+✅ Delta Lake: 2 sürüm · zaman yolculuğu (sürüm 0) 1000 satır
+✅ Spark → Kafka okudu ('kit-dogrulama' konusunda 1 mesaj)
+🎉 Spark tarafı çalışıyor.

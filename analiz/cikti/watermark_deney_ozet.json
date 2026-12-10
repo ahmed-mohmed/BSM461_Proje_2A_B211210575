@@ -1,0 +1,50 @@
+[
+  {
+    "deney": "wm2m_g05",
+    "watermark": "2 minutes",
+    "gec_orani": 0.05,
+    "sure_s": 135,
+    "uretici_gonderilen": 6629,
+    "kafka_toplam_mesaj": 6640,
+    "spark_okunan_satir": 6640,
+    "watermark_dusen_satir": 0,
+    "s3_kapanan_pencere_olay": 762,
+    "s3_kapanan_pencere_sayisi": 440
+  },
+  {
+    "deney": "wm2m_g30",
+    "watermark": "2 minutes",
+    "gec_orani": 0.3,
+    "sure_s": 135,
+    "uretici_gonderilen": 6648,
+    "kafka_toplam_mesaj": 6658,
+    "spark_okunan_satir": 6658,
+    "watermark_dusen_satir": 0,
+    "s3_kapanan_pencere_olay": 1721,
+    "s3_kapanan_pencere_sayisi": 1107
+  },
+  {
+    "deney": "wm5s_g05",
+    "watermark": "5 seconds",
+    "gec_orani": 0.05,
+    "sure_s": 45,
+    "uretici_gonderilen": 2219,
+    "kafka_toplam_mesaj": 2226,
+    "spark_okunan_satir": 2078,
+    "watermark_dusen_satir": 62,
+    "s3_kapanan_pencere_olay": 1063,
+    "s3_kapanan_pencere_sayisi": 519
+  },
+  {
+    "deney": "wm5s_g30",
+    "watermark": "5 seconds",
+    "gec_orani": 0.3,
+    "sure_s": 45,
+    "uretici_gonderilen": 2220,
+    "kafka_toplam_mesaj": 2225,
+    "spark_okunan_satir": 2175,
+    "watermark_dusen_satir": 468,
+    "s3_kapanan_pencere_olay": 860,
+    "s3_kapanan_pencere_sayisi": 536
+  }
+]

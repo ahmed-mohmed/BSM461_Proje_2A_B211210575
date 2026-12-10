@@ -1,0 +1,5 @@
+desen,ort_ms,p50_ms,p95_ms,p99_ms,ornek_sayisi
+E1_sensor_nokta_sorgu,0.26,0.238,0.419,0.557,1000
+E2_en_anormal_10_sensor,0.361,0.33,0.615,0.76,1000
+E3_bolge_gunluk_ozet,0.581,0.503,1.137,1.791,1000
+E4_son_20_anomali_uyari,0.286,0.267,0.438,0.585,1000
